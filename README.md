@@ -4,6 +4,12 @@
   <p><strong>Don't rewrite that prompt. Again. — Press it once. Run it anywhere.</strong></p>
   <p>Tactile, local-first, bilingual (<code>EN</code> LTR / <code>AR</code> RTL) AI Prompt Studio &amp; Chrome MV3 Extension</p>
   <p>
+    <a href="https://b-side-alpha.vercel.app/"><strong>Live Demo</strong></a> ·
+    <a href="https://github.com/DC0L0N/b-side/actions/workflows/ci.yml">CI Status</a>
+  </p>
+  <p>
+    <a href="https://github.com/DC0L0N/b-side/actions/workflows/ci.yml"><img src="https://github.com/DC0L0N/b-side/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" /></a>
+    <a href="https://b-side-alpha.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-Vercel-184234?style=flat-square" alt="Live Demo on Vercel" /></a>
     <img src="https://img.shields.io/badge/React-19-184234?style=flat-square" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.8-184234?style=flat-square" alt="TypeScript 5.8" />
     <img src="https://img.shields.io/badge/Chrome_Extension-MV3-184234?style=flat-square" alt="Chrome MV3" />
