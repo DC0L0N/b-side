@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Production builds
+dist/
+dist-extension/
+
+# Local skill & asset archives (not redistributed in public repo)
+.skill-archive/
+public/fonts/thmanyah/*.woff2
+
+# Playwright & test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment & OS/editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
