@@ -76,7 +76,7 @@ describe('vaultSchema & vaultExporter', () => {
     const sample = createSampleVaultSnapshot('en', 'dark');
     const md = exportVaultToMarkdown(sample);
 
-    expect(md).toContain('title: Prompt Vault Export');
+    expect(md).toContain('title: B-Side Export');
     expect(md).toContain('## Code Reviewer');
     expect(md).toContain('- **Disc:** Coding');
     expect(md).toContain('```text');

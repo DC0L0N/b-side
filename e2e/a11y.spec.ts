@@ -29,9 +29,12 @@ async function auditAxe(page: Page, label: string) {
   ).toEqual([]);
 }
 
-test.describe('Prompt Vault — WCAG 2 AA Accessibility (axe-core)', () => {
+test.describe('B-Side — WCAG 2 AA Accessibility (axe-core)', () => {
   test('EN Light & Dark shelves pass axe', async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
     await page.waitForTimeout(300);
@@ -44,7 +47,10 @@ test.describe('Prompt Vault — WCAG 2 AA Accessibility (axe-core)', () => {
   });
 
   test('AR RTL Light shelf & Dark Settings/Editor/Runner pass axe', async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await page.getByRole('button', { name: 'عربي', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

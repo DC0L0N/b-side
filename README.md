@@ -1,7 +1,8 @@
 <div align="center">
-  <img src="./public/logo.svg" alt="Prompt Vault Logo" width="64" height="64" />
-  <h1>Prompt Vault</h1>
-  <p><strong>Tactile, local-first, bilingual (<code>EN</code> LTR / <code>AR</code> RTL) AI Prompt Studio &amp; Chrome MV3 Extension</strong></p>
+  <img src="./public/logo.svg" alt="B-Side Logo" width="64" height="64" />
+  <h1>B-Side</h1>
+  <p><strong>Don't rewrite that prompt. Again. — Press it once. Run it anywhere.</strong></p>
+  <p>Tactile, local-first, bilingual (<code>EN</code> LTR / <code>AR</code> RTL) AI Prompt Studio &amp; Chrome MV3 Extension</p>
   <p>
     <img src="https://img.shields.io/badge/React-19-184234?style=flat-square" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.8-184234?style=flat-square" alt="TypeScript 5.8" />
@@ -13,7 +14,7 @@
 
 ---
 
-**Prompt Vault** replaces disposable chat notes and generic SaaS dashboards with a calm, personal, **100% local-first** prompt studio built around **Warm Editorial Frosted Glassmorphism** (`#FAF9F7` / `#151412`) and physical **Compact Discs (CDs)** for categories — paired with a **Shadow-DOM Chrome Extension (MV3)** that injects rendered `{{variable}}` prompts straight into **ChatGPT, Claude, Gemini, Perplexity, and DeepSeek**.
+**B-Side** replaces disposable chat notes and generic SaaS dashboards with a calm, personal, **100% local-first** prompt studio built around **Warm Editorial Frosted Glassmorphism** (`#FAF9F7` / `#151412`) and physical **Compact Discs (CDs)** for categories — paired with a **Shadow-DOM Chrome Extension (MV3)** that injects rendered `{{variable}}` prompts straight into **ChatGPT, Claude, Gemini, Perplexity, and DeepSeek**.
 
 Zero accounts. Zero cloud lock-in. Zero telemetry.
 
@@ -21,8 +22,9 @@ Zero accounts. Zero cloud lock-in. Zero telemetry.
 
 ## نظرة عامة بالعربية
 
-**Prompt Vault** هو استوديو شخصي محلي بالكامل (`Local-First`) لإدارة قوالب البرومبتات باللغتين **العربية (`RTL`) والإنجليزية (`LTR`)**، مصمَّم بهوية تحريرية دافئة مستوحاة من الزجاج المصنفر والأسطوانات المدمجة (`Compact Discs`) بعيداً عن قوالب الذكاء الاصطناعي المكررة:
+**B-Side** (*لا تكتب نفس البرومبت. مرتين. — احفظه مرة. وأطلقه في أي نموذج.*) هو استوديو شخصي محلي بالكامل (`Local-First`) لإدارة قوالب البرومبتات باللغتين **العربية (`RTL`) والإنجليزية (`LTR`)**، مصمَّم بهوية تحريرية دافئة مستوحاة من الزجاج المصنفر والأسطوانات المدمجة (`Compact Discs`) بعيداً عن قوالب الذكاء الاصطناعي المكررة:
 
+- **ترحيب تفاعلي بحافظة أسطوانات زجاجية (`BsideOnboarding`):** حافظة زجاجية مصنفرة تتفتّح كمروحة ثلاثية الأبعاد لاختيار أسطوانات البداية أو البدء برف فارغ.
 - **رف أسطوانات ملموس واستوديو طباعة أغلفة (`HTML5 Canvas 2D`):** تخصيص أغلفة التصنيفات بصور مخصّصة وخدوش مجهرية وحبر مطفأ وتصدير `PNG` شفاف بدقة `2048×2048`.
 - **محرّك متغيرات ذكي (`{{variable}}` / `{{المتغير}}`) وسجل إصدارات (`السجل`):** حفظ آخر `10` حالات لكل برومبت في مخزن `IndexedDB` مستقل مع **مقارنة كلمات (`Word-Level Diff`)** واستعادة فورية مع `Undo`.
 - **إضافة Chrome (`Manifest V3`) مدمجة:** نافذة أوامر زجاجية معزولة بـ `Shadow DOM` (`41.5 kB` فقط) تفتح بـ `Alt+P` أو `Ctrl+Shift+K` فوق **ChatGPT وClaude وGemini وPerplexity وDeepSeek** لتعبئة المتغيرات وإدراج النص مباشرةً دون مغادرة المحادثة.
@@ -31,22 +33,22 @@ Zero accounts. Zero cloud lock-in. Zero telemetry.
 
 ## Visual Tour
 
-### Warm Editorial Light (`#FAF9F7`) & Warm Charcoal Dark (`#151412`)
+### Frosted Disc Sleeve Welcome & Warm Editorial Shelf (`#FAF9F7` / `#151412`)
 
-| Warm Editorial Light (`AR` RTL) | Warm Charcoal Dark (`AR` RTL) |
+| Frosted CD Sleeve Onboarding | Warm Editorial Light (`AR` RTL) |
 | --- | --- |
-| ![Prompt Vault Light Mode](./docs/screenshots/vault-light-ar.png) | ![Prompt Vault Dark Mode](./docs/screenshots/vault-dark-ar.png) |
+| ![B-Side Frosted Sleeve Welcome](./docs/screenshots/bside-onboarding-open.png) | ![B-Side Light Mode](./docs/screenshots/vault-light-ar.png) |
 
-### Chrome Extension (MV3) — In-Page Shadow DOM Overlay & Variable Runner
-
-| Raycast-Style Overlay (`Alt+P` / `Ctrl+Shift+K`) | Inline `{{variable}}` Runner & Composer Insertion |
+| Warm Charcoal Dark (`AR` RTL) | Chrome Extension (MV3) Overlay |
 | --- | --- |
-| ![Chrome Extension Overlay](./docs/screenshots/chrome-extension-overlay.png) | ![Chrome Extension Variable Runner](./docs/screenshots/chrome-extension-runner.png) |
+| ![B-Side Dark Mode](./docs/screenshots/vault-dark-ar.png) | ![B-Side Chrome Extension Overlay](./docs/screenshots/chrome-extension-overlay.png) |
 
 ---
 
 ## Key Capabilities
 
+- **Tactile Frosted CD Sleeve Onboarding (`BsideOnboarding`)**
+  - Interactive frosted-glass sleeve with subtle 3D flap tilt (`rotateX`) fanning open 5 starter discs (`Coding`, `Writing`, `Security`, `Learning`, `Design`), responsive narrower arc on `375px` mobile, non-intrusive first-visit detection (`pv_onboarding_done_v1`), and a non-destructive **Replay welcome** trigger in Settings.
 - **Photorealistic Category Discs & HTML5 Canvas 2D Cover Studio**
   - Dual-size responsive `WebP` disc presets (`256w` + `512w` `srcSet`, `630 kB` total across 24 assets — `-88%` vs PNG) on a touch/wheel/RTL-native `Swiper` shelf.
   - Interactive **Canvas 2D Composer** (`src/modules/discs/discCanvasEngine.ts`): pan, zoom, rotate custom cover art, dial micro-scratches, silkscreen matte grain, polycarbonate specular sheen, retro audio catalog metadata, and export true-alpha `2048×2048` PNGs with `destination-out` punched spindle holes.
@@ -62,20 +64,20 @@ Zero accounts. Zero cloud lock-in. Zero telemetry.
   - Self-contained classic IIFE scripts built into `dist-extension/` (`content-overlay.js` is `41.5 kB` with zero React runtime overhead and full Shadow DOM CSS isolation).
   - Local 1-click **Sync now** bridge from the web app (`Settings → Chrome Extension`) or standalone JSON import inside the toolbar popup.
 - **Performance & Accessibility Crafted**
-  - Route & modal code-splitting (`React.lazy` + idle prefetching + Vite `manualChunks`): initial app entry chunk is **`~100 kB`** (`~28.6 kB` gzip) with zero chunk warnings.
-  - Verified with **Vitest** unit tests, **Playwright** E2E tests across `1280×860` desktop and `375×812` mobile (`EN` LTR & `AR` RTL), and **`axe-core` WCAG 2.1 AA** audits (**`0` violations** across Light & Dark themes).
+  - Route & modal code-splitting (`React.lazy` + idle prefetching + Vite `manualChunks`): initial app entry chunk is **`~106 kB`** (`~30 kB` gzip) with zero chunk warnings.
+  - Verified with **Vitest** unit tests, **Playwright** E2E tests across `1280×860` desktop and `375×812` mobile (`EN` LTR & `AR` RTL), and **`axe-core` WCAG 2.1 AA** audits (**`0` violations** across Light, Dark, and Onboarding surfaces).
 
 ---
 
 ## Architecture
 
 ```text
-prompt-vault/
+b-side/
 ├── src/
 │   ├── app/
 │   │   ├── App.tsx                        # Slim composition root, routing & lazy boundaries
 │   │   ├── hooks/
-│   │   │   ├── useVaultController.ts      # Pure StrictMode state commits, CRUD, backup & Undo
+│   │   │   ├── useVaultController.ts      # Pure StrictMode state commits, CRUD, onboarding & Undo
 │   │   │   └── useBulkSelection.ts        # Multi-select & Shift+Click range selection
 │   │   ├── components/
 │   │   │   ├── ShelfToolbar.tsx           # Section heading, disc actions, model/view capsules
@@ -84,13 +86,14 @@ prompt-vault/
 │   │   │   └── VaultConfirmDialogs.tsx    # Radix Dialog confirmations with reassignment
 │   │   └── utils/vaultHelpers.ts          # Clipboard, file download & theme helpers
 │   ├── components/
+│   │   ├── onboarding/BsideOnboarding.tsx # Frosted 3D-flap fan-out CD sleeve welcome screen
 │   │   ├── layout/                        # StudioHeader, CommandPalette (cmdk), VaultSplashScreen
 │   │   └── ui/                            # SlidingCapsule (Framer Motion LayoutGroup), CraftRing
 │   ├── core/
 │   │   ├── storage/                       # types.ts, indexedDbAdapter.ts, persistence.ts
 │   │   ├── validation/vaultSchema.ts      # Strict Zod v4 schemas & URL/image guards
 │   │   ├── export/vaultExporter.ts        # JSON conflict stats, safe Merge & Markdown archive
-│   │   └── sampleData.ts                  # Curated bilingual sample vault
+│   │   └── sampleData.ts                  # Curated bilingual sample vault & starter pressings
 │   └── modules/
 │       ├── backup/backupReminder.ts       # 25-edit / 7-day hybrid reminder & 3-day snooze
 │       ├── discs/                         # CompactDisc (WebP srcSet), Swiper DiscShelf, Canvas 2D studio
@@ -102,7 +105,7 @@ prompt-vault/
 ├── extension/                             # Chrome Extension (Manifest V3) sharing core parsers & Zod
 │   ├── public/                            # manifest.json & icons (16/32/48/128)
 │   └── src/                               # Shadow DOM overlay, composer inserter, bridge, worker, popup
-├── e2e/                                   # Playwright desktop (1280px), mobile (375px) & axe-core specs
+├── e2e/                                   # Playwright desktop (1280px), mobile (375px), onboarding & axe specs
 └── scripts/build-extension.mjs            # Programmatic Vite IIFE + popup MV3 builder
 ```
 

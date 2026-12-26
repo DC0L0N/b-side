@@ -1,8 +1,8 @@
 {
-  "name": "prompt-vault",
+  "name": "b-side",
   "private": true,
   "version": "0.1.0",
-  "description": "Local-first, bilingual (EN LTR / AR RTL) AI Prompt Management Studio & Chrome MV3 Extension designed around tactile Compact Discs and Warm Editorial Frosted Glass.",
+  "description": "B-Side — Local-first, bilingual (EN LTR / AR RTL) AI Prompt Management Studio & Chrome MV3 Extension designed around tactile Compact Discs and Warm Editorial Frosted Glass.",
   "author": "Ali Tagelsir",
   "license": "MIT",
   "type": "module",

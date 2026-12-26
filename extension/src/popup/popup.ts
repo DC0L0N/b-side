@@ -49,7 +49,7 @@ function render() {
 
   appEl.innerHTML = `
     <div class="header">
-      <div class="brand">${logoSvg(20, fill)}<span>Prompt Vault</span></div>
+      <div class="brand">${logoSvg(20, fill)}<span>B-Side</span></div>
       <div class="utils">
         <button type="button" class="pill-sm" id="btn-theme">${theme === 'dark' ? '☀' : '☾'}</button>
         <button type="button" class="pill-sm" id="btn-lang">${ar ? 'EN' : 'عربي'}</button>
@@ -180,7 +180,7 @@ function render() {
       const parsed = backupFileSchema.safeParse(raw);
       if (!parsed.success) {
         statusErr = true;
-        statusMsg = ar ? 'ملف JSON غير صالح' : 'Invalid Prompt Vault JSON backup';
+        statusMsg = ar ? 'ملف JSON غير صالح' : 'Invalid B-Side JSON backup';
         render();
         return;
       }
@@ -206,7 +206,7 @@ function render() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `prompt-vault-ext-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `b-side-ext-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });

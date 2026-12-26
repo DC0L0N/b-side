@@ -383,7 +383,7 @@ export async function renderDiscToCanvas(
     ctx.textAlign = 'center';
     ctx.fillStyle = inkColor;
     ctx.font = `700 ${Math.round(9.5 * pxScale)}px "Vazirmatn", system-ui, sans-serif`;
-    const cleanTitle = (config.catalogTitle || 'PROMPT VAULT').trim().slice(0, 22).toUpperCase();
+    const cleanTitle = (config.catalogTitle || 'B-SIDE').trim().slice(0, 22).toUpperCase();
     ctx.fillText(cleanTitle, labelX, labelY + 8 * pxScale);
 
     ctx.fillStyle = mutedInk;
@@ -401,7 +401,7 @@ export async function renderDiscToCanvas(
     ctx.font = `600 ${Math.round(6.6 * pxScale)}px "JetBrains Mono", monospace`;
     drawCurvedText(
       ctx,
-      'ALL RIGHTS RESERVED • PRESSED IN PROMPT VAULT • LOCAL-FIRST ARCHIVE',
+      'ALL RIGHTS RESERVED • PRESSED IN B-SIDE • LOCAL-FIRST ARCHIVE',
       cx,
       cy,
       printableOuterR * 0.945,
@@ -477,7 +477,7 @@ export async function renderDiscToCanvas(
     ctx.font = `600 ${Math.round(5.6 * pxScale)}px "JetBrains Mono", monospace`;
     drawCurvedText(
       ctx,
-      `IFPI L120 • ${(config.catalogNo || 'PV-001').toUpperCase()} • PROMPT VAULT`,
+      `IFPI L120 • ${(config.catalogNo || 'BS-001').toUpperCase()} • B-SIDE`,
       cx,
       cy,
       (hubOuterR + mirrorBandR) / 2,
@@ -546,7 +546,7 @@ export async function renderDiscToCanvas(
  */
 export async function exportDiscHighResPng(
   config: DiscRenderConfig,
-  filename = 'prompt-vault-disc.png',
+  filename = 'b-side-disc.png',
 ): Promise<void> {
   const offscreen = document.createElement('canvas');
   await renderDiscToCanvas(offscreen, config, 2048);

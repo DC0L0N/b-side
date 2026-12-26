@@ -77,7 +77,7 @@ export function StudioHeader({
             dir="ltr"
             className="font-editorial text-[18px] font-semibold tracking-tight sm:text-[19px]"
           >
-            Prompt Vault
+            B-Side
           </span>
         </button>
 

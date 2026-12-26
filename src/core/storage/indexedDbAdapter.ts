@@ -11,6 +11,17 @@ const HISTORY_FALLBACK_LS_KEY = 'prompt_vault_history_fallback_v1';
 const SNAPSHOT_KEY = 'primary_snapshot_v3';
 const LEGACY_V2_KEY = 'primary_snapshot_v2';
 const FALLBACK_LS_KEY = 'prompt_vault_idb_fallback_v3';
+export const ONBOARDING_DONE_KEY = 'pv_onboarding_done_v1';
+
+function markExistingUserOnboarded(): void {
+  try {
+    if (typeof window !== 'undefined' && !window.localStorage.getItem(ONBOARDING_DONE_KEY)) {
+      window.localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+}
 
 function openVaultDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -85,6 +96,7 @@ export class IndexedDbVaultAdapter implements VaultRepository {
       if (rawV3) {
         const parsed = vaultSnapshotSchema.safeParse(rawV3);
         if (parsed.success) {
+          markExistingUserOnboarded();
           return parsed.data as VaultSnapshot;
         }
       }
@@ -101,6 +113,7 @@ export class IndexedDbVaultAdapter implements VaultRepository {
               themePreference: 'light',
             },
           };
+          markExistingUserOnboarded();
           await this.save(migrated);
           return migrated;
         }
@@ -111,6 +124,7 @@ export class IndexedDbVaultAdapter implements VaultRepository {
         if (rawLs) {
           const parsed = vaultSnapshotSchema.safeParse(JSON.parse(rawLs));
           if (parsed.success) {
+            markExistingUserOnboarded();
             return parsed.data as VaultSnapshot;
           }
         }

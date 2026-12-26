@@ -3,6 +3,12 @@ import { DEFAULT_AI_MODELS } from '../modules/models/aiModels';
 import { DEFAULT_DISC_CONFIG } from '../modules/discs/discCatalog';
 import { evaluateMilestones } from '../modules/gamification/engine';
 
+export const DEFAULT_ONBOARDING_CATEGORY_IDS = [
+  'cat-coding',
+  'cat-writing',
+  'cat-design',
+] as const;
+
 export function createSampleVaultSnapshot(
   language: Language = 'en',
   themePreference: ThemePreference = 'light',
@@ -21,7 +27,7 @@ export function createSampleVaultSnapshot(
         silkscreenMatte: 35,
         sheen: 45,
         catalogTitle: 'CODING',
-        catalogNo: 'PV-001',
+        catalogNo: 'BS-001',
       },
       order: 0,
       createdAt: now,
@@ -38,7 +44,7 @@ export function createSampleVaultSnapshot(
         silkscreenMatte: 40,
         sheen: 45,
         catalogTitle: 'WRITING',
-        catalogNo: 'PV-002',
+        catalogNo: 'BS-002',
       },
       order: 1,
       createdAt: now,
@@ -55,7 +61,7 @@ export function createSampleVaultSnapshot(
         silkscreenMatte: 45,
         sheen: 55,
         catalogTitle: 'SECURITY',
-        catalogNo: 'PV-003',
+        catalogNo: 'BS-003',
       },
       order: 2,
       createdAt: now,
@@ -72,7 +78,7 @@ export function createSampleVaultSnapshot(
         silkscreenMatte: 45,
         sheen: 55,
         catalogTitle: 'LEARNING',
-        catalogNo: 'PV-004',
+        catalogNo: 'BS-004',
       },
       order: 3,
       createdAt: now,
@@ -89,7 +95,7 @@ export function createSampleVaultSnapshot(
         silkscreenMatte: 30,
         sheen: 45,
         catalogTitle: 'DESIGN',
-        catalogNo: 'PV-005',
+        catalogNo: 'BS-005',
       },
       order: 4,
       createdAt: now,
@@ -401,6 +407,37 @@ Provide remediation strategies including robust sanitization, CSP headers, and s
   const { updatedUnlocked } = evaluateMilestones(baseSnapshot);
   return {
     ...baseSnapshot,
+    unlockedMilestones: updatedUnlocked,
+  };
+}
+
+export function createCuratedVaultSnapshot(
+  selectedCategoryIds: readonly string[],
+  language: Language = 'en',
+  themePreference: ThemePreference = 'light',
+): VaultSnapshot {
+  if (selectedCategoryIds.length === 0) {
+    return createEmptySnapshot(language, themePreference);
+  }
+  const full = createSampleVaultSnapshot(language, themePreference);
+  const keepCats = new Set(selectedCategoryIds);
+  const categories = full.categories
+    .filter((c) => keepCats.has(c.id))
+    .map((c, idx) => ({ ...c, order: idx }));
+  const prompts = full.prompts.filter((p) => p.categoryId !== null && keepCats.has(p.categoryId));
+  const keptPromptIds = new Set(prompts.map((p) => p.id));
+  const recent = full.recent.filter((r) => keptPromptIds.has(r.promptId));
+
+  const curated: VaultSnapshot = {
+    ...full,
+    categories,
+    prompts,
+    recent,
+    unlockedMilestones: {},
+  };
+  const { updatedUnlocked } = evaluateMilestones(curated);
+  return {
+    ...curated,
     unlockedMilestones: updatedUnlocked,
   };
 }
