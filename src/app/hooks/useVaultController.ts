@@ -42,6 +42,7 @@ import {
   evaluateMilestones,
 } from '../../modules/gamification/engine';
 import type { ShelfCategoryItem } from '../../modules/discs/NewCategoryDiscModal';
+import { reorderCategoriesList } from '../../modules/discs/discOrder';
 import {
   getInitialVariableValues,
   renderFinalPromptText,
@@ -607,6 +608,56 @@ export function useVaultController({
     setEditingCat(null);
   };
 
+  const handleReorderCategories = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      const current = snapshotRef.current;
+      if (!current) return;
+      const previousCategories = current.categories;
+      const reordered = reorderCategoriesList(
+        previousCategories,
+        fromIndex,
+        toIndex,
+        new Date().toISOString(),
+      );
+      if (reordered === previousCategories) return;
+
+      commitSnapshot((prev) => ({
+        ...prev,
+        categories: reorderCategoriesList(
+          prev.categories,
+          fromIndex,
+          toIndex,
+          new Date().toISOString(),
+        ),
+      }));
+
+      const langAr = current.settings.language === 'ar';
+      toast(langAr ? 'تم تحديث ترتيب الأسطوانات' : 'Disc order updated', {
+        action: {
+          label: langAr ? 'تراجع' : 'Undo',
+          onClick: () => {
+            commitSnapshot(
+              (prev) => {
+                // Re-apply previous order safely without losing any discs created/edited since
+                const rank = new Map(previousCategories.map((c, idx) => [c.id, idx]));
+                const restored = [...prev.categories].sort(
+                  (a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999),
+                );
+                return {
+                  ...prev,
+                  categories: restored.map((c, idx) => ({ ...c, order: idx })),
+                };
+              },
+              { countEdit: false },
+            );
+            toast.success(langAr ? 'تمت استعادة الترتيب السابق' : 'Previous disc order restored');
+          },
+        },
+      });
+    },
+    [commitSnapshot],
+  );
+
   const handleToggleFavorite = (promptId: string) => {
     commitSnapshot((prev) => ({
       ...prev,
@@ -888,6 +939,7 @@ export function useVaultController({
     handleDuplicatePrompt,
     handleSavePrompt,
     handleSaveDisc,
+    handleReorderCategories,
     handleToggleFavorite,
     handleUpdateThemePreference,
     handleUpdateViewMode,
