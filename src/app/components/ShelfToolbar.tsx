@@ -6,6 +6,7 @@ import { SlidingCapsule } from '../../components/ui/SlidingCapsule';
 interface ShelfToolbarProps {
   activeNav: NavSection;
   activeCategory: Category | null;
+  visibleCount: number;
   searchQuery: string;
   modelFilter: string;
   models: AIModelDefinition[];
@@ -22,9 +23,21 @@ interface ShelfToolbarProps {
   onChangeViewMode: (view: ViewMode) => void;
 }
 
+function formatPromptCount(count: number, isAr: boolean): string {
+  if (isAr) {
+    if (count === 0) return '0 برومبت';
+    if (count === 1) return 'برومبت واحد';
+    if (count === 2) return 'برومبتان';
+    if (count <= 10) return `${count} برومبتات`;
+    return `${count} برومبتاً`;
+  }
+  return count === 1 ? '1 prompt' : `${count} prompts`;
+}
+
 export function ShelfToolbar({
   activeNav,
   activeCategory,
+  visibleCount,
   searchQuery,
   modelFilter,
   models,
@@ -81,19 +94,28 @@ export function ShelfToolbar({
   return (
     <div className="mb-6 flex flex-col gap-4 lg:mb-7 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
-        <h1 className="font-editorial text-2xl font-semibold tracking-tight sm:text-[28px]">
-          {activeNav === 'favorites' ? (
-            isAr ? 'المفضلة' : 'Favorites'
-          ) : activeNav === 'recent' ? (
-            isAr ? 'المستخدمة مؤخراً' : 'Recently Used'
-          ) : activeCategory ? (
-            <bdi>{activeCategory.name}</bdi>
-          ) : isAr ? (
-            'كل البرومبتات'
-          ) : (
-            'All Prompts'
-          )}
-        </h1>
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <h1 className="font-editorial text-2xl font-semibold tracking-tight sm:text-[28px]">
+            {activeNav === 'favorites' ? (
+              isAr ? 'المفضلة' : 'Favorites'
+            ) : activeNav === 'recent' ? (
+              isAr ? 'المستخدمة مؤخراً' : 'Recently Used'
+            ) : activeCategory ? (
+              <bdi>{activeCategory.name}</bdi>
+            ) : isAr ? (
+              'كل البرومبتات'
+            ) : (
+              'All Prompts'
+            )}
+          </h1>
+          <span
+            data-testid="shelf-prompt-count"
+            className="shrink-0 text-xs font-normal tabular-nums sm:text-[13px]"
+            style={{ color: 'var(--pv-text-muted)' }}
+          >
+            {formatPromptCount(visibleCount, isAr)}
+          </span>
+        </div>
 
         {activeNav === 'vault' && activeCategory && (
           <div className="flex items-center gap-1.5">
