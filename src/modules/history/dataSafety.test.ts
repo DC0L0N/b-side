@@ -16,7 +16,11 @@ import {
   withReminderSnoozed,
 } from '../backup/backupReminder';
 import { parseAndValidateBackupJson, serializeVaultToJson } from '../../core/export/vaultExporter';
-import { createSampleVaultSnapshot } from '../../core/sampleData';
+import {
+  DEFAULT_ONBOARDING_CATEGORY_IDS,
+  createCuratedVaultSnapshot,
+  createSampleVaultSnapshot,
+} from '../../core/sampleData';
 
 const basePrompt: PromptItem = {
   id: 'p-1',
@@ -131,5 +135,20 @@ describe('backup file with history', () => {
     const legacy = parseAndValidateBackupJson(serializeVaultToJson(vault), vault);
     expect(legacy.ok).toBe(true);
     if (legacy.ok) expect(legacy.history).toBeUndefined();
+  });
+
+  it('creates curated onboarding snapshot for default 3 discs and empty start', () => {
+    const curated = createCuratedVaultSnapshot(DEFAULT_ONBOARDING_CATEGORY_IDS, 'ar', 'light');
+    expect(curated.categories.map((c) => c.name)).toEqual(['Coding', 'Writing', 'Design']);
+    expect(curated.categories.map((c) => c.order)).toEqual([0, 1, 2]);
+    expect(
+      curated.prompts.every((p) =>
+        ['cat-coding', 'cat-writing', 'cat-design'].includes(p.categoryId ?? ''),
+      ),
+    ).toBe(true);
+
+    const empty = createCuratedVaultSnapshot([], 'en', 'light');
+    expect(empty.categories).toHaveLength(0);
+    expect(empty.prompts).toHaveLength(0);
   });
 });

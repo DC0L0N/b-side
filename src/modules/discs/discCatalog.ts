@@ -223,5 +223,5 @@ export const DEFAULT_DISC_CONFIG: DiscRenderConfig = {
   sheen: 55,
   showRetroMetadata: true,
   catalogTitle: 'MARKETING & COPY',
-  catalogNo: 'PV-001',
+  catalogNo: 'BS-001',
 };

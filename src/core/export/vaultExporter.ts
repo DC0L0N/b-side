@@ -41,7 +41,7 @@ export function parseAndValidateBackupJson(
   } catch {
     return {
       ok: false,
-      errors: ['Invalid JSON syntax. Please select a valid .json Prompt Vault backup file.'],
+      errors: ['Invalid JSON syntax. Please select a valid .json B-Side backup file.'],
     };
   }
 
@@ -163,13 +163,13 @@ export function exportVaultToMarkdown(snapshot: VaultSnapshot): string {
 
   const lines: string[] = [
     '---',
-    `title: Prompt Vault Export`,
+    `title: B-Side Export`,
     `exported_at: ${dateStamp}`,
     `discs: ${snapshot.categories.length}`,
     `prompts: ${snapshot.prompts.length}`,
     '---',
     '',
-    `# Prompt Vault Archive (${dateStamp})`,
+    `# B-Side Archive (${dateStamp})`,
     '',
   ];
 

@@ -84,7 +84,7 @@ export function VaultSplashScreen({ ready }: VaultSplashScreenProps) {
         <motion.div
           role="status"
           aria-live="polite"
-          aria-label="Loading Prompt Vault"
+          aria-label="Loading B-Side"
           data-testid="vault-splash"
           onClick={dismiss}
           initial={{ opacity: 1 }}
@@ -102,7 +102,7 @@ export function VaultSplashScreen({ ready }: VaultSplashScreenProps) {
             <motion.div
               initial={
                 showWordmarkShift
-                  ? { opacity: 0, scale: 0.88, x: 84 }
+                  ? { opacity: 0, scale: 0.88, x: 44 }
                   : { opacity: 1, scale: 1, x: 0 }
               }
               animate={{
@@ -207,7 +207,7 @@ export function VaultSplashScreen({ ready }: VaultSplashScreenProps) {
               className="font-editorial text-[26px] font-semibold tracking-tight will-change-transform"
               style={{ color: 'var(--pv-text)' }}
             >
-              Prompt Vault
+              B-Side
             </motion.span>
           </div>
         </motion.div>

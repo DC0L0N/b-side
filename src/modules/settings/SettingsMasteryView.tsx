@@ -72,6 +72,7 @@ interface SettingsMasteryViewProps {
   ) => void;
   onResetToSample: () => void;
   onClearAll: () => void;
+  onReplayWelcome: () => void;
 }
 
 /**
@@ -93,6 +94,7 @@ export function SettingsMasteryView({
   onApplyImport,
   onResetToSample,
   onClearAll,
+  onReplayWelcome,
 }: SettingsMasteryViewProps) {
   const isAr = snapshot.settings.language === 'ar';
   const summary = computeMasterySummary(snapshot);
@@ -336,6 +338,40 @@ export function SettingsMasteryView({
                   ),
                 }))}
               />
+            </div>
+
+            {/* Replay Welcome Onboarding Row */}
+            <div
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+              style={{
+                backgroundColor: 'var(--pv-surface-subtle)',
+                borderColor: 'var(--pv-border)',
+              }}
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium" style={{ color: 'var(--pv-text)' }}>
+                  {isAr ? 'جولة الترحيب التفاعلية' : 'Welcome sleeve intro'}
+                </div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--pv-text-muted)' }}>
+                  {isAr
+                    ? 'افتح حافظة الأسطوانات الترحيبية من جديد دون مسح بياناتك'
+                    : 'Re-open the frosted disc sleeve welcome anytime without losing data'}
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="replay-welcome-btn"
+                onClick={onReplayWelcome}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors hover:border-current"
+                style={{
+                  backgroundColor: 'var(--pv-surface-solid)',
+                  borderColor: 'var(--pv-border-strong)',
+                  color: 'var(--pv-text)',
+                }}
+              >
+                <Sparkles size={12.5} aria-hidden="true" />
+                <span>{isAr ? 'إعادة عرض الترحيب' : 'Replay welcome'}</span>
+              </button>
             </div>
 
             {/* Connected AI Models */}

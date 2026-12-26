@@ -28,12 +28,15 @@ const loadPromptEditor = () =>
   import('../modules/prompts/PromptEditorView').then((m) => ({ default: m.PromptEditorView }));
 const loadSettingsView = () =>
   import('../modules/settings/SettingsMasteryView').then((m) => ({ default: m.SettingsMasteryView }));
+const loadOnboarding = () =>
+  import('../components/onboarding/BsideOnboarding').then((m) => ({ default: m.BsideOnboarding }));
 
 const CommandPalette = lazy(loadCommandPalette);
 const NewCategoryDiscModal = lazy(loadDiscModal);
 const PromptRunnerView = lazy(loadPromptRunner);
 const PromptEditorView = lazy(loadPromptEditor);
 const SettingsMasteryView = lazy(loadSettingsView);
+const BsideOnboarding = lazy(loadOnboarding);
 
 export function App() {
   const [systemTheme, setSystemTheme] = useState<ThemeMode>(getSystemTheme);
@@ -45,6 +48,7 @@ export function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandMounted, setCommandMounted] = useState(false);
   const [discModalMounted, setDiscModalMounted] = useState(false);
+  const [onboardingMounted, setOnboardingMounted] = useState(false);
 
   // Stable bridge ref so controller actions can exit Multi-Select cleanly
   const exitSelectionRef = useRef<() => void>(() => {});
@@ -141,6 +145,10 @@ export function App() {
   useEffect(() => {
     if (controller.discModalOpen) setDiscModalMounted(true);
   }, [controller.discModalOpen]);
+
+  useEffect(() => {
+    if (controller.onboardingOpen) setOnboardingMounted(true);
+  }, [controller.onboardingOpen]);
 
   // Quietly prefetch lazy view/modal chunks during browser idle time after initial hydration
   const hasSnapshot = Boolean(snapshot);
@@ -328,6 +336,7 @@ export function App() {
                   onApplyImport={controller.handleApplyImport}
                   onResetToSample={controller.handleResetToSample}
                   onClearAll={controller.handleClearAll}
+                  onReplayWelcome={controller.handleReplayWelcome}
                 />
               </Suspense>
             )}
@@ -596,6 +605,25 @@ export function App() {
           onCloseDeletePrompt={() => controller.setDeletingPrompt(null)}
           onConfirmSingleDelete={controller.handleConfirmSingleDelete}
         />
+
+        {/* First-time & Replay Frosted CD Sleeve Welcome Experience */}
+        {onboardingMounted && (
+          <Suspense fallback={null}>
+            <BsideOnboarding
+              open={controller.onboardingOpen}
+              isReplay={controller.onboardingReplay}
+              language={language}
+              theme={resolvedTheme}
+              onToggleLanguage={controller.handleToggleLanguage}
+              onToggleTheme={() =>
+                controller.handleUpdateThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark')
+              }
+              onConfirmShelf={controller.handleCompleteOnboarding}
+              onStartEmpty={controller.handleStartEmptyOnboarding}
+              onCloseReplay={controller.handleCloseReplayOnboarding}
+            />
+          </Suspense>
+        )}
 
         {/* Warm Frosted Editorial Sonner Toaster (RTL/LTR aware + Undo buttons) */}
         <Toaster

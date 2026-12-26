@@ -142,9 +142,9 @@ if (!document.getElementById(HOST_ID)) {
   const renderFabHtml = (): string => {
     if (!state || !state.prefs.showFloatingButton || open) return '';
     const fill = theme() === 'dark' ? '#3a8c6e' : '#184234';
-    return `<button type="button" class="pv-fab" data-action="open" title="Prompt Vault (Alt+P / Ctrl+Shift+K)" aria-label="Open Prompt Vault">
+    return `<button type="button" class="pv-fab" data-action="open" title="B-Side (Alt+P / Ctrl+Shift+K)" aria-label="Open B-Side">
       ${logoSvg(18, fill)}
-      <span class="pv-fab-label" dir="ltr">Vault</span>
+      <span class="pv-fab-label" dir="ltr">B-Side</span>
     </button>`;
   };
 
@@ -198,7 +198,7 @@ if (!document.getElementById(HOST_ID)) {
             .join('');
 
     return `<div class="pv-backdrop" data-action="backdrop">
-      <div class="pv-modal" role="dialog" aria-modal="true" aria-label="Prompt Vault">
+      <div class="pv-modal" role="dialog" aria-modal="true" aria-label="B-Side">
         <div class="pv-search-row">
           ${logoSvg(20, fill)}
           <input

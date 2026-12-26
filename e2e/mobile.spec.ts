@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Prompt Vault — Mobile Responsive (375×812)', () => {
+test.describe('B-Side — Mobile Responsive (375×812)', () => {
   test('zero horizontal overflow in EN & AR RTL, bounded menus, filter, history & backup reminder', async ({
     page,
   }) => {
@@ -10,7 +10,10 @@ test.describe('Prompt Vault — Mobile Responsive (375×812)', () => {
     });
     page.on('pageerror', (err) => errors.push(String(err)));
 
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
 

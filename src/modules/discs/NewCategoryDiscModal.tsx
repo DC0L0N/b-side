@@ -124,7 +124,7 @@ export function NewCategoryDiscModal({
         mode: 'metallic',
         presetId: METALLIC_DISC_PRESETS[nextIndexNumber % METALLIC_DISC_PRESETS.length].id,
         catalogNo: serial,
-        catalogTitle: 'PROMPT VAULT',
+        catalogTitle: 'B-SIDE',
       });
     }
   }, [open, editingItem, nextIndexNumber]);
@@ -133,7 +133,7 @@ export function NewCategoryDiscModal({
     if (!open) return;
     setConfig((prev) => ({
       ...prev,
-      catalogTitle: name.trim() || 'PROMPT VAULT',
+      catalogTitle: name.trim() || 'B-SIDE',
     }));
   }, [name, open]);
 
@@ -224,7 +224,7 @@ export function NewCategoryDiscModal({
       const slug = (name.trim() || 'disc')
         .toLowerCase()
         .replace(/[^a-z0-9\u0600-\u06ff]+/g, '-');
-      await exportDiscHighResPng(config, `prompt-vault-${slug}-2048.png`);
+      await exportDiscHighResPng(config, `b-side-${slug}-2048.png`);
     } finally {
       setExporting(false);
     }

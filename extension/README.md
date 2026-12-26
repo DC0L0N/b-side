@@ -1,6 +1,6 @@
-# Prompt Vault — Chrome Extension (MV3)
+# B-Side — Chrome Extension (MV3)
 
-Open your local Prompt Vault library, fill `{{variables}}`, and insert rendered prompts directly into **ChatGPT**, **Claude**, **Gemini**, **Perplexity**, and **DeepSeek** — without switching tabs, cloud sync, or telemetry.
+Open your local B-Side prompt library, fill `{{variables}}`, and insert rendered prompts directly into **ChatGPT**, **Claude**, **Gemini**, **Perplexity**, and **DeepSeek** — without switching tabs, cloud sync, or telemetry.
 
 ## Build
 
@@ -20,8 +20,8 @@ Output lands in `dist-extension/` as a self-contained unpacked MV3 extension (po
 
 ## Usage
 
-- Press **`Alt+P`** or **`Ctrl+Shift+K`** (`Cmd+Shift+K` on Mac) on any supported AI chat site — or click the floating **Vault** pill (toggleable from the toolbar popup).
+- Press **`Alt+P`** or **`Ctrl+Shift+K`** (`Cmd+Shift+K` on Mac) on any supported AI chat site — or click the floating **B-Side** pill (toggleable from the toolbar popup).
 - Search prompts, filter by category disc, fill `{{variables}}`, preview the assembled text, and click **Insert into chat** (always writes a backup copy to the clipboard and never auto-submits).
 - Sync your prompts locally via either:
-  - **One-click sync** inside the Prompt Vault web app (**Settings → Chrome Extension → Sync now**), or
-  - **Import JSON** inside the extension popup using any backup exported from Prompt Vault (validated via Zod).
+  - **One-click sync** inside the B-Side web app (**Settings → Chrome Extension → Sync now**), or
+  - **Import JSON** inside the extension popup using any backup exported from B-Side (validated via Zod).

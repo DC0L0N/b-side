@@ -41,8 +41,9 @@ async function seedUnbackedEdits(page: Page, count: number, clearSnooze = true) 
   );
 }
 
-test.describe('Prompt Vault — Desktop E2E (1280×860)', () => {
+test.describe('B-Side — Desktop E2E (1280×860)', () => {
   test('splash plays once per session, skips on reload, loads WebP discs cleanly', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('pv_onboarding_done_v1', '1'));
     const consoleErrors: string[] = [];
     const failedPngOr404: string[] = [];
     page.on('console', (msg) => {
@@ -96,7 +97,10 @@ test.describe('Prompt Vault — Desktop E2E (1280×860)', () => {
   });
 
   test('SlidingCapsule pills never jump vertically across nav tabs or model filter', async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
 
@@ -136,7 +140,10 @@ test.describe('Prompt Vault — Desktop E2E (1280×860)', () => {
   test('Prompt History records edits, diffs words, restores with Undo, and supports AR RTL', async ({
     page,
   }) => {
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
 
@@ -189,7 +196,10 @@ test.describe('Prompt Vault — Desktop E2E (1280×860)', () => {
   });
 
   test('Multi-Select, Command Palette, Backup Reminder, and Dark zero-flash hint', async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem('pv_splash_seen_v1', '1'));
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
 

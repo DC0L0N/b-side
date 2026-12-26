@@ -1,7 +1,7 @@
 import { backupFileSchema } from '../../../src/core/validation/vaultSchema';
 
 /**
- * Local-Only Sync Bridge injected strictly on Prompt Vault origins.
+ * Local-Only Sync Bridge injected strictly on B-Side origins.
  * Marks `<html data-pv-extension="connected">` so Settings shows live connection status,
  * validates incoming snapshots with Zod, and forwards them to the MV3 service worker.
  */
@@ -25,7 +25,7 @@ window.addEventListener('message', (event) => {
       {
         type: 'pv-sync-ack',
         ok: false,
-        error: 'Validation failed: invalid Prompt Vault snapshot.',
+        error: 'Validation failed: invalid B-Side snapshot.',
       },
       window.location.origin,
     );

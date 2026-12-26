@@ -11,7 +11,12 @@ import type {
   VaultSnapshot,
   ViewMode,
 } from '../../core/storage/types';
-import { promptHistoryRepository, vaultRepository } from '../../core/storage/indexedDbAdapter';
+import {
+  ONBOARDING_DONE_KEY,
+  promptHistoryRepository,
+  vaultRepository,
+} from '../../core/storage/indexedDbAdapter';
+import { createCuratedVaultSnapshot, createEmptySnapshot } from '../../core/sampleData';
 import { ensurePersistentStorageOnce } from '../../core/storage/persistence';
 import {
   createRevisionFromPrompt,
@@ -54,7 +59,7 @@ interface VaultControllerOptions {
 }
 
 /**
- * Core domain state & persistence controller for Prompt Vault.
+ * Core domain state & persistence controller for B-Side.
  * Keeps `setSnapshot` 100% pure under React 19 `<StrictMode>` using `snapshotRef`,
  * serializes IndexedDB writes, records prompt revision history, and manages Undo toasts.
  */
@@ -77,6 +82,8 @@ export function useVaultController({
   const [deletingCat, setDeletingCat] = useState<Category | null>(null);
   const [reassignTargetId, setReassignTargetId] = useState<string>('uncategorized');
   const [deletingPrompt, setDeletingPrompt] = useState<PromptItem | null>(null);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingReplay, setOnboardingReplay] = useState(false);
 
   // Hydrate full vault state from IndexedDB on initial mount
   useEffect(() => {
@@ -85,6 +92,14 @@ export function useVaultController({
       if (!active) return;
       setSnapshot(loaded);
       setSelectedCategoryId('all');
+      try {
+        if (window.localStorage.getItem(ONBOARDING_DONE_KEY) !== '1') {
+          setOnboardingReplay(false);
+          setOnboardingOpen(true);
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
     });
     return () => {
       active = false;
@@ -226,13 +241,13 @@ export function useVaultController({
     if (format === 'json') {
       triggerFileDownload(
         serializeVaultToJson(subsetSnapshot),
-        `prompt-vault-selected-${dateStamp}.json`,
+        `b-side-selected-${dateStamp}.json`,
         'application/json',
       );
     } else {
       triggerFileDownload(
         exportVaultToMarkdown(subsetSnapshot),
-        `prompt-vault-selected-${dateStamp}.md`,
+        `b-side-selected-${dateStamp}.md`,
         'text/markdown;charset=utf-8',
       );
     }
@@ -701,7 +716,7 @@ export function useVaultController({
       snapshot.prompts.map((p) => p.id),
     );
     const json = serializeVaultToJson(updatedForExport, history);
-    triggerFileDownload(json, `prompt-vault-backup-${dateStamp}.json`, 'application/json');
+    triggerFileDownload(json, `b-side-backup-${dateStamp}.json`, 'application/json');
     commitSnapshot((prev) => ({
       ...prev,
       settings: withBackupCompleted(prev.settings, nowIso),
@@ -713,7 +728,7 @@ export function useVaultController({
     if (!snapshot) return;
     const dateStamp = new Date().toISOString().slice(0, 10);
     const md = exportVaultToMarkdown(snapshot);
-    triggerFileDownload(md, `prompt-vault-archive-${dateStamp}.md`, 'text/markdown;charset=utf-8');
+    triggerFileDownload(md, `b-side-archive-${dateStamp}.md`, 'text/markdown;charset=utf-8');
     commitSnapshot((prev) => ({
       ...prev,
       settings: { ...prev.settings, hasExportedBackup: true },
@@ -776,11 +791,77 @@ export function useVaultController({
     });
   };
 
+  const markOnboardingDone = () => {
+    try {
+      window.localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
+
+  const handleCompleteOnboarding = (selectedCategoryIds: string[]) => {
+    markOnboardingDone();
+    const current = snapshotRef.current;
+    const lang = current?.settings.language ?? 'en';
+    const themePref = current?.settings.themePreference ?? 'light';
+    const curated = createCuratedVaultSnapshot(selectedCategoryIds, lang, themePref);
+
+    if (onboardingReplay && current) {
+      if (selectedCategoryIds.length > 0) {
+        commitSnapshot((prev) => mergeVaultSnapshots(prev, curated), { countEdit: false });
+      }
+    } else {
+      snapshotRef.current = curated;
+      setSnapshot(curated);
+      void vaultRepository.save(curated);
+    }
+    setOnboardingOpen(false);
+    setOnboardingReplay(false);
+    setSelectedCategoryId('all');
+    exitSelectionMode();
+    setActiveNav('vault');
+    setRoute({ view: 'shelf' });
+  };
+
+  const handleStartEmptyOnboarding = () => {
+    markOnboardingDone();
+    const current = snapshotRef.current;
+    const empty = createEmptySnapshot(
+      current?.settings.language ?? 'en',
+      current?.settings.themePreference ?? 'light',
+    );
+    void promptHistoryRepository.clear();
+    snapshotRef.current = empty;
+    setSnapshot(empty);
+    void vaultRepository.save(empty);
+    setOnboardingOpen(false);
+    setOnboardingReplay(false);
+    setSelectedCategoryId('all');
+    setLastActivePromptId(null);
+    exitSelectionMode();
+    setActiveNav('vault');
+    setRoute({ view: 'shelf' });
+  };
+
+  const handleReplayWelcome = () => {
+    exitSelectionMode();
+    setOnboardingReplay(true);
+    setOnboardingOpen(true);
+  };
+
+  const handleCloseReplayOnboarding = () => {
+    markOnboardingDone();
+    setOnboardingOpen(false);
+    setOnboardingReplay(false);
+  };
+
   return {
     snapshot,
     language,
     isAr,
     masterySummary,
+    onboardingOpen,
+    onboardingReplay,
     lastActivePromptId,
     setLastActivePromptId,
     discModalOpen,
@@ -818,5 +899,9 @@ export function useVaultController({
     handleApplyImport,
     handleResetToSample,
     handleClearAll,
+    handleCompleteOnboarding,
+    handleStartEmptyOnboarding,
+    handleReplayWelcome,
+    handleCloseReplayOnboarding,
   };
 }
