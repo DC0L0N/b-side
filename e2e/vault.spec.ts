@@ -239,4 +239,106 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
     );
     expect(hadDarkOnLoad).toBe(true);
   });
+
+  test('category discs reorder via mouse drag (LTR & RTL), persist on reload, Undo, and support Alt+Arrow', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+    });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
+
+    const getDiscOrder = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('[data-cat-disc-id]')).map((el) =>
+          el.getAttribute('data-cat-disc-id'),
+        ),
+      );
+
+    const initialOrder = await getDiscOrder();
+    expect(initialOrder).toEqual([
+      'cat-coding',
+      'cat-writing',
+      'cat-security',
+      'cat-learning',
+      'cat-design',
+    ]);
+
+    // Drag first disc (Coding) onto third disc (Security) using mouse
+    const firstStage = page.getByTestId('disc-slide-cat-coding').locator('[data-disc-stage]');
+    const thirdSlide = page.getByTestId('disc-slide-cat-security');
+    const fromBox = (await firstStage.boundingBox())!;
+    const toBox = (await thirdSlide.boundingBox())!;
+
+    await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(toBox.x + toBox.width / 2, fromBox.y + fromBox.height / 2, { steps: 12 });
+
+    // Confirm floating portal ghost renders while dragging and siblings shift cleanly
+    await expect(page.getByTestId('disc-drag-ghost')).toBeVisible();
+    await page.mouse.up();
+    await expect(page.getByTestId('disc-drag-ghost')).toHaveCount(0);
+
+    // Dragging must NOT toggle category filter (still on All Prompts)
+    await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
+
+    const afterLtrDrag = await getDiscOrder();
+    expect(afterLtrDrag).toEqual([
+      'cat-writing',
+      'cat-security',
+      'cat-coding',
+      'cat-learning',
+      'cat-design',
+    ]);
+
+    // Persists across full reload from IndexedDB
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
+    expect(await getDiscOrder()).toEqual(afterLtrDrag);
+
+    // Switch to Arabic RTL and drag Learning (index 3) to position 0 (before Writing)
+    await page.getByRole('button', { name: 'عربي', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.waitForTimeout(250);
+
+    const learningStage = page.getByTestId('disc-slide-cat-learning').locator('[data-disc-stage]');
+    const writingSlide = page.getByTestId('disc-slide-cat-writing');
+    const rtlFrom = (await learningStage.boundingBox())!;
+    const rtlTo = (await writingSlide.boundingBox())!;
+
+    await page.mouse.move(rtlFrom.x + rtlFrom.width / 2, rtlFrom.y + rtlFrom.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rtlTo.x + rtlTo.width / 2, rtlFrom.y + rtlFrom.height / 2, {
+      steps: 12,
+    });
+    await expect(page.getByTestId('disc-drag-ghost')).toBeVisible();
+    await page.mouse.up();
+
+    const afterRtlDrag = await getDiscOrder();
+    expect(afterRtlDrag).toEqual([
+      'cat-learning',
+      'cat-writing',
+      'cat-security',
+      'cat-coding',
+      'cat-design',
+    ]);
+
+    // Undo toast restores previous order cleanly
+    await page.getByRole('button', { name: 'تراجع' }).click();
+    expect(await getDiscOrder()).toEqual(afterLtrDrag);
+
+    // Keyboard Alt+ArrowRight in RTL moves visually right (toward index 0)
+    const secStage = page.getByTestId('disc-slide-cat-security').locator('[data-disc-stage]');
+    await secStage.focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    expect(await getDiscOrder()).toEqual([
+      'cat-security',
+      'cat-writing',
+      'cat-coding',
+      'cat-learning',
+      'cat-design',
+    ]);
+  });
 });

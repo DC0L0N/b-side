@@ -426,6 +426,7 @@ export function App() {
                         controller.setDeletingCat(fullCat);
                       }
                     }}
+                    onReorderCategories={controller.handleReorderCategories}
                   />
                 )}
 
