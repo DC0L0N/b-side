@@ -10,11 +10,6 @@ export interface SortOptionDefinition {
   shortLabelAr: string;
 }
 
-export interface TagCountItem {
-  tag: string;
-  count: number;
-}
-
 export const SHELF_SORT_STORAGE_KEY = 'bside_shelf_sort_v1';
 
 export const PROMPT_SORT_OPTIONS: readonly SortOptionDefinition[] = [
@@ -78,64 +73,6 @@ export function saveShelfSort(option: PromptSortOption): void {
 
 export function getSortOptionMeta(option: PromptSortOption): SortOptionDefinition {
   return PROMPT_SORT_OPTIONS.find((item) => item.id === option) ?? PROMPT_SORT_OPTIONS[0];
-}
-
-/**
- * Counts tags across the current filtered scope (prior to tag selection) so users
- * see accurate per-tag counts. Preserves already-selected tags even if count is 0
- * so they can always be deselected cleanly.
- */
-export function computeTagCounts(
-  prompts: readonly PromptItem[],
-  selectedTags: readonly string[] = [],
-): TagCountItem[] {
-  const counts = new Map<string, { label: string; count: number }>();
-
-  for (const prompt of prompts) {
-    // Deduplicate tags within a single prompt so each prompt counts once per tag
-    const seenInPrompt = new Set<string>();
-    for (const raw of prompt.tags) {
-      const clean = raw.trim();
-      if (!clean) continue;
-      const key = clean.toLowerCase();
-      if (seenInPrompt.has(key)) continue;
-      seenInPrompt.add(key);
-
-      const existing = counts.get(key);
-      if (existing) existing.count += 1;
-      else counts.set(key, { label: clean, count: 1 });
-    }
-  }
-
-  for (const raw of selectedTags) {
-    const clean = raw.trim();
-    if (!clean) continue;
-    const key = clean.toLowerCase();
-    if (!counts.has(key)) {
-      counts.set(key, { label: clean, count: 0 });
-    }
-  }
-
-  return Array.from(counts.values())
-    .map(({ label, count }) => ({ tag: label, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
-}
-
-/**
- * Filters prompts using OR (ANY) semantics across selected tags:
- * a prompt matches when it carries at least one of the selected tags.
- */
-export function filterPromptsByTags(
-  prompts: readonly PromptItem[],
-  selectedTags: readonly string[],
-): PromptItem[] {
-  if (selectedTags.length === 0) return [...prompts];
-  const wanted = new Set(selectedTags.map((t) => t.trim().toLowerCase()).filter(Boolean));
-  if (wanted.size === 0) return [...prompts];
-
-  return prompts.filter((prompt) =>
-    prompt.tags.some((tag) => wanted.has(tag.trim().toLowerCase())),
-  );
 }
 
 /**

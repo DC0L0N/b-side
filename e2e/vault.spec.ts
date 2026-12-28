@@ -355,9 +355,7 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
     ]);
   });
 
-  test('shelf sorting persists across reload and multi-tag dropdown filters with OR semantics', async ({
-    page,
-  }) => {
+  test('shelf sorting persists across reload in EN LTR and AR RTL', async ({ page }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('pv_splash_seen_v1', '1');
       localStorage.setItem('pv_onboarding_done_v1', '1');
@@ -380,25 +378,14 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
     await expect(page.getByTestId('sort-menu-btn')).toContainText('A–Z');
     await expect(page.locator('article').first()).toContainText('API Schema Designer');
 
-    // Open multi-tag dropdown: stays open across multiple selections (OR logic)
-    await page.getByTestId('tag-filter-btn').click();
-    const tagMenu = page.getByTestId('tag-filter-menu');
-    await expect(tagMenu).toBeVisible();
-    await tagMenu.getByRole('menuitemcheckbox', { name: /OWASP/ }).click();
-    await expect(tagMenu).toBeVisible();
-    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('2 prompts');
-    await tagMenu.getByRole('menuitemcheckbox', { name: /React/ }).click();
-    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('3 prompts');
-
-    // Close menu and verify dismissible active chips + Clear all
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('active-tag-chip-OWASP')).toBeVisible();
-    await expect(page.getByTestId('active-tag-chip-React')).toBeVisible();
-    await page.getByTestId('active-tag-chip-React').getByRole('button').click();
-    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('2 prompts');
-
-    await page.getByTestId('tag-filter-btn').click();
-    await page.getByTestId('tag-clear-all').click();
-    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 prompts');
+    // Switch to Arabic RTL and switch sort to Most used
+    await page.getByRole('button', { name: 'عربي', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.getByTestId('sort-menu-btn').click();
+    await page.getByRole('menuitemradio', { name: 'الأكثر استخداماً' }).click();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('الأكثر استخداماً');
+    expect(await page.evaluate(() => localStorage.getItem('bside_shelf_sort_v1'))).toBe(
+      'most_used',
+    );
   });
 });
