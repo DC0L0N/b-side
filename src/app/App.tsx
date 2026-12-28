@@ -70,14 +70,6 @@ export function App() {
   const models = snapshot?.models ?? [];
   const viewMode = snapshot?.settings.viewMode ?? 'cards';
 
-  const countsByCategory = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const p of prompts) {
-      if (p.categoryId) map[p.categoryId] = (map[p.categoryId] ?? 0) + 1;
-    }
-    return map;
-  }, [prompts]);
-
   const allExistingTags = useMemo(() => {
     const set = new Set<string>();
     for (const p of prompts) {
@@ -403,7 +395,6 @@ export function App() {
                 {activeNav === 'vault' && (
                   <DiscShelf
                     categories={categories}
-                    promptCounts={countsByCategory}
                     selectedCategoryId={selectedCategoryId}
                     language={language}
                     theme={resolvedTheme}
@@ -434,6 +425,7 @@ export function App() {
                   <ShelfToolbar
                     activeNav={activeNav}
                     activeCategory={activeCategory}
+                    visibleCount={visiblePrompts.length}
                     searchQuery={searchQuery}
                     modelFilter={modelFilter}
                     models={models}

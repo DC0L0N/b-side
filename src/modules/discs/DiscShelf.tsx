@@ -13,7 +13,6 @@ import { computeSiblingShiftX, findClosestSlotIndex } from './discOrder';
 
 interface DiscShelfProps {
   categories: ShelfCategoryItem[];
-  promptCounts: Record<string, number>;
   selectedCategoryId: string | 'all';
   language: Language;
   theme: ThemeMode;
@@ -70,7 +69,6 @@ const EDGE_SCROLL_MAX_STEP_PX = 12;
  */
 export function DiscShelf({
   categories,
-  promptCounts,
   selectedCategoryId,
   language,
   theme,
@@ -532,7 +530,6 @@ export function DiscShelf({
             {categories.map((cat, idx) => {
               const isSelected = selectedCategoryId === cat.id;
               const isDraggingThis = dragState?.cat.id === cat.id;
-              const count = promptCounts[cat.id] ?? 0;
               const shiftX = dragState
                 ? isDraggingThis
                   ? (dragState.slotRelCenters[dragState.targetIndex] ?? 0) -
@@ -716,18 +713,11 @@ export function DiscShelf({
                       }}
                     >
                       <span
-                        className={`flex max-w-full items-center gap-1.5 truncate text-xs sm:text-[13px] ${
+                        className={`max-w-full truncate text-xs sm:text-[13px] ${
                           isSelected ? 'font-semibold' : 'font-normal'
                         }`}
                       >
-                        <bdi className="truncate">{cat.name}</bdi>
-                        <span className="opacity-35">·</span>
-                        <span
-                          dir="ltr"
-                          className="font-mono-code tabular-nums text-[11px] opacity-65"
-                        >
-                          {count}
-                        </span>
+                        <bdi>{cat.name}</bdi>
                       </span>
 
                       {(isSelected || isDraggingThis) && (

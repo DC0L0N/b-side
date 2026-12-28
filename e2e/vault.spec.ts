@@ -266,6 +266,18 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
       'cat-design',
     ]);
 
+    // Clean rail: category name only (no dot separator or count attached to the disc)
+    expect((await page.getByTestId('disc-slide-cat-coding').innerText()).trim()).toBe('Coding');
+    expect((await page.getByTestId('disc-slide-cat-design').innerText()).trim()).toBe('Design');
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 prompts');
+
+    // Selecting Coding updates the muted count beside the section heading
+    await page.getByTestId('disc-slide-cat-coding').locator('button').last().click();
+    await expect(page.getByRole('heading', { name: 'Coding' })).toBeVisible();
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('6 prompts');
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
+
     // Drag first disc (Coding) onto third disc (Security) using mouse
     const firstStage = page.getByTestId('disc-slide-cat-coding').locator('[data-disc-stage]');
     const thirdSlide = page.getByTestId('disc-slide-cat-security');
@@ -302,6 +314,7 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
     await page.getByRole('button', { name: 'عربي', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.waitForTimeout(250);
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 برومبتات');
 
     const learningStage = page.getByTestId('disc-slide-cat-learning').locator('[data-disc-stage]');
     const writingSlide = page.getByTestId('disc-slide-cat-writing');
