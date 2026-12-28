@@ -43,7 +43,7 @@ test.describe('B-Side — Floating Updates Alert & WhatsApp Templates (EN/AR + 3
     await expect(page.getByRole('heading', { name: 'All Prompts' })).toBeVisible();
     await expect(page.getByTestId('updates-floating-pill')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('bside_seen_release_id_v1'))).toBe(
-      '2026-12-28-v0.4.0',
+      '2026-12-28-v0.5.0',
     );
   });
 
@@ -60,14 +60,14 @@ test.describe('B-Side — Floating Updates Alert & WhatsApp Templates (EN/AR + 3
 
     const pill = page.getByTestId('updates-floating-pill');
     await expect(pill).toBeVisible();
-    await expect(pill).toContainText('v0.4.0');
+    await expect(pill).toContainText('v0.5.0');
     await expectZeroAxeViolations(page, 'updates-pill-en-light');
 
     // Open changelog from floating pill
     await pill.getByRole('button', { name: 'Details' }).click();
     const updatesDialog = page.getByTestId('updates-dialog');
     await expect(updatesDialog).toBeVisible();
-    await expect(updatesDialog).toContainText('v0.3.0');
+    await expect(updatesDialog).toContainText('v0.4.0');
     await expectZeroAxeViolations(page, 'updates-dialog-en-light');
 
     // Jump straight into WhatsApp dialog on the "Edit" template
@@ -75,7 +75,7 @@ test.describe('B-Side — Floating Updates Alert & WhatsApp Templates (EN/AR + 3
     await expect(updatesDialog).toHaveCount(0);
     await expect(pill).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('bside_seen_release_id_v1'))).toBe(
-      '2026-12-28-v0.4.0',
+      '2026-12-28-v0.5.0',
     );
 
     const waDialog = page.getByTestId('whatsapp-feedback-dialog');
@@ -90,7 +90,7 @@ test.describe('B-Side — Floating Updates Alert & WhatsApp Templates (EN/AR + 3
     await expect(preview).toContainText('[B-Side] Feature Suggestion');
     await expect(preview).toContainText('Title: Nested folders');
     await expect(preview).toContainText('Group large disc libraries');
-    await expect(preview).toContainText('Context: B-Side v0.4.0');
+    await expect(preview).toContainText('Context: B-Side v0.5.0');
 
     await waDialog.locator('input[type="checkbox"]').uncheck();
     await expect(preview).not.toContainText('Context:');

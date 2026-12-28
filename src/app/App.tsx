@@ -16,6 +16,12 @@ import { VaultSplashScreen } from '../components/layout/VaultSplashScreen';
 import { DiscShelf } from '../modules/discs/DiscShelf';
 import { getDiscAmbientColors } from '../modules/discs/discCatalog';
 import { PromptDeckGrid } from '../modules/prompts/PromptDeckGrid';
+import {
+  getSavedShelfSort,
+  saveShelfSort,
+  sortPrompts,
+  type PromptSortOption,
+} from '../modules/prompts/shelfFilterSort';
 import { BulkActionDock } from './components/BulkActionDock';
 import { FloatingShelfPills } from './components/FloatingShelfPills';
 import { ShelfToolbar } from './components/ShelfToolbar';
@@ -60,6 +66,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | 'all'>('all');
   const [modelFilter, setModelFilter] = useState<string>('all');
+  const [sortOption, setSortOption] = useState<PromptSortOption>(() => getSavedShelfSort());
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandMounted, setCommandMounted] = useState(false);
   const [discModalMounted, setDiscModalMounted] = useState(false);
@@ -119,6 +126,11 @@ export function App() {
     return map;
   }, [snapshot?.recent]);
 
+  const handleChangeSortOption = useCallback((next: PromptSortOption) => {
+    setSortOption(next);
+    saveShelfSort(next);
+  }, []);
+
   const visiblePrompts = useMemo(() => {
     let list = [...prompts];
     if (activeNav === 'favorites') {
@@ -152,8 +164,8 @@ export function App() {
           p.tags.some((t) => t.toLowerCase().includes(q)),
       );
     }
-    return list;
-  }, [prompts, activeNav, selectedCategoryId, modelFilter, searchQuery, recentOrderMap]);
+    return sortPrompts(list, sortOption, language);
+  }, [prompts, activeNav, selectedCategoryId, modelFilter, searchQuery, recentOrderMap, sortOption, language]);
 
   const selection = useBulkSelection(visiblePrompts);
   exitSelectionRef.current = selection.exitSelectionMode;
@@ -486,6 +498,7 @@ export function App() {
                     searchQuery={searchQuery}
                     modelFilter={modelFilter}
                     models={models}
+                    sortOption={sortOption}
                     viewMode={viewMode}
                     language={language}
                     selectionMode={selection.selectionMode}
@@ -501,6 +514,7 @@ export function App() {
                     }}
                     onClearSearch={() => setSearchQuery('')}
                     onChangeModelFilter={setModelFilter}
+                    onChangeSortOption={handleChangeSortOption}
                     onToggleSelectionMode={() => {
                       if (selection.selectionMode) selection.exitSelectionMode();
                       else selection.setSelectionMode(true);

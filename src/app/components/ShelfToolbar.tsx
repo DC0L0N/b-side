@@ -1,7 +1,24 @@
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { motion } from 'framer-motion';
-import { CheckSquare, LayoutGrid, List, Pencil, Search, Star, Trash2, X } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Check,
+  CheckSquare,
+  LayoutGrid,
+  List,
+  Pencil,
+  Search,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { AIModelDefinition, Category, Language, NavSection, ViewMode } from '../../core/storage/types';
 import { SlidingCapsule } from '../../components/ui/SlidingCapsule';
+import {
+  PROMPT_SORT_OPTIONS,
+  getSortOptionMeta,
+  type PromptSortOption,
+} from '../../modules/prompts/shelfFilterSort';
 
 interface ShelfToolbarProps {
   activeNav: NavSection;
@@ -10,6 +27,7 @@ interface ShelfToolbarProps {
   searchQuery: string;
   modelFilter: string;
   models: AIModelDefinition[];
+  sortOption: PromptSortOption;
   viewMode: ViewMode;
   language: Language;
   selectionMode: boolean;
@@ -19,6 +37,7 @@ interface ShelfToolbarProps {
   onDeleteActiveCategory: (category: Category) => void;
   onClearSearch: () => void;
   onChangeModelFilter: (filter: string) => void;
+  onChangeSortOption: (sort: PromptSortOption) => void;
   onToggleSelectionMode: () => void;
   onChangeViewMode: (view: ViewMode) => void;
 }
@@ -41,6 +60,7 @@ export function ShelfToolbar({
   searchQuery,
   modelFilter,
   models,
+  sortOption,
   viewMode,
   language,
   selectionMode,
@@ -50,10 +70,12 @@ export function ShelfToolbar({
   onDeleteActiveCategory,
   onClearSearch,
   onChangeModelFilter,
+  onChangeSortOption,
   onToggleSelectionMode,
   onChangeViewMode,
 }: ShelfToolbarProps) {
   const isAr = language === 'ar';
+  const activeSortMeta = getSortOptionMeta(sortOption);
 
   const enabledFilterModels = models.filter((m) => m.enabled).slice(0, 4);
   const filterOptions = [
@@ -92,7 +114,7 @@ export function ShelfToolbar({
   ];
 
   return (
-    <div className="mb-6 flex flex-col gap-4 lg:mb-7 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-6 flex flex-col gap-4 lg:mb-7 xl:flex-row xl:items-center xl:justify-between">
       <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
         <div className="flex min-w-0 items-baseline gap-2.5">
           <h1 className="font-editorial text-2xl font-semibold tracking-tight sm:text-[28px]">
@@ -183,8 +205,8 @@ export function ShelfToolbar({
         )}
       </div>
 
-      {/* Responsive Filter + Select + View Controls */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      {/* Single-Row Responsive Filter + Sort + Select + View Controls */}
+      <div className="flex flex-wrap items-center gap-2">
         <motion.div
           layoutScroll
           className="no-scrollbar max-w-full overflow-x-auto p-[1px]"
@@ -202,12 +224,79 @@ export function ShelfToolbar({
           />
         </motion.div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Compact Sort Order Dropdown */}
+          <DropdownMenu.Root dir={isAr ? 'rtl' : 'ltr'}>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                data-testid="sort-menu-btn"
+                className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium backdrop-blur-md transition-all hover:border-current"
+                style={{
+                  backgroundColor: 'var(--pv-glass)',
+                  borderColor: 'var(--pv-border-strong)',
+                  color: 'var(--pv-text-secondary)',
+                }}
+              >
+                <ArrowUpDown size={13} aria-hidden="true" />
+                <span>{isAr ? activeSortMeta.shortLabelAr : activeSortMeta.shortLabelEn}</span>
+              </button>
+            </DropdownMenu.Trigger>
+
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={8}
+                collisionPadding={12}
+                data-testid="sort-menu"
+                className="z-50 min-w-[188px] rounded-2xl border p-1.5 backdrop-blur-2xl outline-none"
+                style={{
+                  backgroundColor: 'var(--pv-glass-strong)',
+                  borderColor: 'var(--pv-border-strong)',
+                  boxShadow: 'var(--pv-shadow-glass)',
+                  color: 'var(--pv-text)',
+                }}
+              >
+                <DropdownMenu.Label
+                  className="px-2.5 py-1.5 text-[11px] font-medium"
+                  style={{ color: 'var(--pv-text-muted)' }}
+                >
+                  {isAr ? 'ترتيب البطاقات حسب' : 'Sort prompts by'}
+                </DropdownMenu.Label>
+                <DropdownMenu.RadioGroup
+                  value={sortOption}
+                  onValueChange={(val) => onChangeSortOption(val as PromptSortOption)}
+                >
+                  {PROMPT_SORT_OPTIONS.map((opt) => {
+                    const active = opt.id === sortOption;
+                    return (
+                      <DropdownMenu.RadioItem
+                        key={opt.id}
+                        value={opt.id}
+                        className="pv-menu-item flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium"
+                      >
+                        <span>{isAr ? opt.labelAr : opt.labelEn}</span>
+                        {active && (
+                          <Check
+                            size={13}
+                            strokeWidth={2.4}
+                            aria-hidden="true"
+                            style={{ color: 'var(--pv-status-text)' }}
+                          />
+                        )}
+                      </DropdownMenu.RadioItem>
+                    );
+                  })}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+
           <button
             type="button"
             onClick={onToggleSelectionMode}
             aria-pressed={selectionMode}
-            className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium backdrop-blur-md transition-all"
+            className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium backdrop-blur-md transition-all"
             style={{
               backgroundColor: selectionMode ? 'var(--pv-ink)' : 'var(--pv-glass)',
               borderColor: selectionMode ? 'var(--pv-ink)' : 'var(--pv-border-strong)',

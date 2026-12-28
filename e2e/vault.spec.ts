@@ -354,4 +354,38 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
       'cat-design',
     ]);
   });
+
+  test('shelf sorting persists across reload in EN LTR and AR RTL', async ({ page }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+      localStorage.setItem('bside_seen_release_id_v1', '2026-12-28-v0.5.0');
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 prompts');
+
+    // Open sort dropdown and choose Title (A–Z)
+    await page.getByTestId('sort-menu-btn').click();
+    await page.getByRole('menuitemradio', { name: 'Title (A–Z)' }).click();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('A–Z');
+    await expect(page.locator('article').first()).toContainText('API Schema Designer');
+    expect(await page.evaluate(() => localStorage.getItem('bside_shelf_sort_v1'))).toBe(
+      'title_asc',
+    );
+
+    // Reload preserves sort preference
+    await page.reload();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('A–Z');
+    await expect(page.locator('article').first()).toContainText('API Schema Designer');
+
+    // Switch to Arabic RTL and switch sort to Most used
+    await page.getByRole('button', { name: 'عربي', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.getByTestId('sort-menu-btn').click();
+    await page.getByRole('menuitemradio', { name: 'الأكثر استخداماً' }).click();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('الأكثر استخداماً');
+    expect(await page.evaluate(() => localStorage.getItem('bside_shelf_sort_v1'))).toBe(
+      'most_used',
+    );
+  });
 });

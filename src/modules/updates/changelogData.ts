@@ -27,6 +27,27 @@ export const SEEN_RELEASE_KEY = 'bside_seen_release_id_v1';
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    id: '2026-12-28-v0.5.0',
+    version: 'v0.5.0',
+    date: '2026-12-28',
+    titleEn: 'Persistent shelf sorting',
+    titleAr: 'فرز البطاقات على الرف',
+    summaryEn: 'Order your prompt cards by recent edits, usage frequency, last use, or alphabetically — saved automatically.',
+    summaryAr: 'رتّب بطاقات البرومبت حسب آخر تعديل أو الأكثر استخداماً أو آخر استخدام أو أبجدياً مع حفظ اختيارك تلقائياً.',
+    items: [
+      {
+        tag: 'new',
+        textEn: 'Added a compact Sort menu beside Select on the single-row toolbar (Recently updated, Most used, Last used, Title A–Z).',
+        textAr: 'إضافة قائمة فرز مدمجة وهادئة بجانب زر التحديد على نفس السطر (آخر تعديل، الأكثر استخداماً، آخر استخدام، أبجدياً).',
+      },
+      {
+        tag: 'improved',
+        textEn: 'Your chosen sort order persists automatically across reloads in both English (LTR) and Arabic (RTL).',
+        textAr: 'حفظ ترتيب الفرز تلقائياً في المتصفح مع دعم الفرز الأبجدي السليم للعربية والإنجليزية.',
+      },
+    ],
+  },
+  {
     id: '2026-12-28-v0.4.0',
     version: 'v0.4.0',
     date: '2026-12-28',
