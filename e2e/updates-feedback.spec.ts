@@ -2,6 +2,24 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function expectZeroAxeViolations(page: Page, label: string) {
+  // Wait for Framer Motion entrance/exit opacity springs to settle so axe-core
+  // never computes contrast on a mid-fade (opacity < 1) frame on slower CI runners.
+  await page.waitForFunction(() => {
+    if (
+      document.querySelector(
+        '[role="dialog"][data-state="closed"], .fixed.inset-0[data-state="closed"]',
+      )
+    ) {
+      return false;
+    }
+    const targets = Array.from(
+      document.querySelectorAll(
+        '[role="dialog"][data-state="open"], .fixed.inset-0[data-state="open"], [data-testid="updates-floating-pill"]',
+      ),
+    );
+    return targets.every((el) => Number.parseFloat(getComputedStyle(el).opacity) >= 0.99);
+  });
+
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -89,6 +107,7 @@ test.describe('B-Side — Floating Updates Alert & WhatsApp Templates (EN/AR + 3
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.waitForTimeout(350);
 
     await page.getByTestId('updates-header-btn').click();
     await expect(page.getByTestId('updates-dialog')).toContainText('سجل التحديثات');
