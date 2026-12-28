@@ -27,6 +27,27 @@ export const SEEN_RELEASE_KEY = 'bside_seen_release_id_v1';
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    id: '2026-12-28-v0.5.0',
+    version: 'v0.5.0',
+    date: '2026-12-28',
+    titleEn: 'Shelf sorting & multi-tag filtering',
+    titleAr: 'فرز البطاقات والتصفية بالوسوم',
+    summaryEn: 'Find the right prompt faster with persistent sorting and calm multi-tag filtering right in the toolbar.',
+    summaryAr: 'اوصل إلى البرومبت المناسب أسرع عبر الفرز المحفوظ والتصفية بعدة وسوم معاً من شريط الأدوات مباشرة.',
+    items: [
+      {
+        tag: 'new',
+        textEn: 'Sort cards by Recently updated, Most used, Last used, or Title (A–Z) with your preference saved locally.',
+        textAr: 'فرز البطاقات حسب آخر تعديل أو الأكثر استخداماً أو آخر استخدام أو أبجدياً مع حفظ اختيارك في المتصفح.',
+      },
+      {
+        tag: 'new',
+        textEn: 'Multi-tag dropdown with live per-tag counts, OR matching, dismissible active chips, and one-click clear all.',
+        textAr: 'قائمة وسوم متعددة الاختيار مع عدد البرومبتات لكل وسم، وشارات سريعة للإزالة، وزر مسح الكل.',
+      },
+    ],
+  },
+  {
     id: '2026-12-28-v0.4.0',
     version: 'v0.4.0',
     date: '2026-12-28',

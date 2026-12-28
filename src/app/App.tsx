@@ -16,6 +16,14 @@ import { VaultSplashScreen } from '../components/layout/VaultSplashScreen';
 import { DiscShelf } from '../modules/discs/DiscShelf';
 import { getDiscAmbientColors } from '../modules/discs/discCatalog';
 import { PromptDeckGrid } from '../modules/prompts/PromptDeckGrid';
+import {
+  computeTagCounts,
+  filterPromptsByTags,
+  getSavedShelfSort,
+  saveShelfSort,
+  sortPrompts,
+  type PromptSortOption,
+} from '../modules/prompts/shelfFilterSort';
 import { BulkActionDock } from './components/BulkActionDock';
 import { FloatingShelfPills } from './components/FloatingShelfPills';
 import { ShelfToolbar } from './components/ShelfToolbar';
@@ -60,6 +68,8 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | 'all'>('all');
   const [modelFilter, setModelFilter] = useState<string>('all');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [sortOption, setSortOption] = useState<PromptSortOption>(() => getSavedShelfSort());
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandMounted, setCommandMounted] = useState(false);
   const [discModalMounted, setDiscModalMounted] = useState(false);
@@ -119,7 +129,21 @@ export function App() {
     return map;
   }, [snapshot?.recent]);
 
-  const visiblePrompts = useMemo(() => {
+  const handleToggleTag = useCallback((tag: string) => {
+    const key = tag.trim().toLowerCase();
+    setSelectedTags((prev) =>
+      prev.some((t) => t.toLowerCase() === key)
+        ? prev.filter((t) => t.toLowerCase() !== key)
+        : [...prev, tag],
+    );
+  }, []);
+
+  const handleChangeSortOption = useCallback((next: PromptSortOption) => {
+    setSortOption(next);
+    saveShelfSort(next);
+  }, []);
+
+  const baseVisiblePrompts = useMemo(() => {
     let list = [...prompts];
     if (activeNav === 'favorites') {
       list = list.filter((p) => p.isFavorite);
@@ -154,6 +178,16 @@ export function App() {
     }
     return list;
   }, [prompts, activeNav, selectedCategoryId, modelFilter, searchQuery, recentOrderMap]);
+
+  const tagCounts = useMemo(
+    () => computeTagCounts(baseVisiblePrompts, selectedTags),
+    [baseVisiblePrompts, selectedTags],
+  );
+
+  const visiblePrompts = useMemo(() => {
+    const tagged = filterPromptsByTags(baseVisiblePrompts, selectedTags);
+    return sortPrompts(tagged, sortOption, language);
+  }, [baseVisiblePrompts, selectedTags, sortOption, language]);
 
   const selection = useBulkSelection(visiblePrompts);
   exitSelectionRef.current = selection.exitSelectionMode;
@@ -352,6 +386,7 @@ export function App() {
               selection.exitSelectionMode();
               setActiveNav('vault');
               setSelectedCategoryId('all');
+              setSelectedTags([]);
               setSearchQuery('');
               setRoute({ view: 'shelf' });
             }}
@@ -486,6 +521,9 @@ export function App() {
                     searchQuery={searchQuery}
                     modelFilter={modelFilter}
                     models={models}
+                    tagCounts={tagCounts}
+                    selectedTags={selectedTags}
+                    sortOption={sortOption}
                     viewMode={viewMode}
                     language={language}
                     selectionMode={selection.selectionMode}
@@ -501,6 +539,9 @@ export function App() {
                     }}
                     onClearSearch={() => setSearchQuery('')}
                     onChangeModelFilter={setModelFilter}
+                    onToggleTag={handleToggleTag}
+                    onClearTags={() => setSelectedTags([])}
+                    onChangeSortOption={handleChangeSortOption}
                     onToggleSelectionMode={() => {
                       if (selection.selectionMode) selection.exitSelectionMode();
                       else selection.setSelectionMode(true);

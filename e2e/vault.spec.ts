@@ -354,4 +354,51 @@ test.describe('B-Side — Desktop E2E (1280×860)', () => {
       'cat-design',
     ]);
   });
+
+  test('shelf sorting persists across reload and multi-tag dropdown filters with OR semantics', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('pv_splash_seen_v1', '1');
+      localStorage.setItem('pv_onboarding_done_v1', '1');
+      localStorage.setItem('bside_seen_release_id_v1', '2026-12-28-v0.5.0');
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 prompts');
+
+    // Open sort dropdown and choose Title (A–Z)
+    await page.getByTestId('sort-menu-btn').click();
+    await page.getByRole('menuitemradio', { name: 'Title (A–Z)' }).click();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('A–Z');
+    await expect(page.locator('article').first()).toContainText('API Schema Designer');
+    expect(await page.evaluate(() => localStorage.getItem('bside_shelf_sort_v1'))).toBe(
+      'title_asc',
+    );
+
+    // Reload preserves sort preference
+    await page.reload();
+    await expect(page.getByTestId('sort-menu-btn')).toContainText('A–Z');
+    await expect(page.locator('article').first()).toContainText('API Schema Designer');
+
+    // Open multi-tag dropdown: stays open across multiple selections (OR logic)
+    await page.getByTestId('tag-filter-btn').click();
+    const tagMenu = page.getByTestId('tag-filter-menu');
+    await expect(tagMenu).toBeVisible();
+    await tagMenu.getByRole('menuitemcheckbox', { name: /OWASP/ }).click();
+    await expect(tagMenu).toBeVisible();
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('2 prompts');
+    await tagMenu.getByRole('menuitemcheckbox', { name: /React/ }).click();
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('3 prompts');
+
+    // Close menu and verify dismissible active chips + Clear all
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('active-tag-chip-OWASP')).toBeVisible();
+    await expect(page.getByTestId('active-tag-chip-React')).toBeVisible();
+    await page.getByTestId('active-tag-chip-React').getByRole('button').click();
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('2 prompts');
+
+    await page.getByTestId('tag-filter-btn').click();
+    await page.getByTestId('tag-clear-all').click();
+    await expect(page.getByTestId('shelf-prompt-count')).toHaveText('10 prompts');
+  });
 });
