@@ -43,6 +43,7 @@ import {
 } from '../../modules/gamification/engine';
 import type { ShelfCategoryItem } from '../../modules/discs/NewCategoryDiscModal';
 import { reorderCategoriesList } from '../../modules/discs/discOrder';
+import { markReleaseSeen } from '../../modules/updates/changelogData';
 import {
   getInitialVariableValues,
   renderFinalPromptText,
@@ -862,6 +863,8 @@ export function useVaultController({
         commitSnapshot((prev) => mergeVaultSnapshots(prev, curated), { countEdit: false });
       }
     } else {
+      // First-time users shouldn't immediately get a "What's New" alert right after onboarding
+      markReleaseSeen();
       snapshotRef.current = curated;
       setSnapshot(curated);
       void vaultRepository.save(curated);
@@ -876,6 +879,7 @@ export function useVaultController({
 
   const handleStartEmptyOnboarding = () => {
     markOnboardingDone();
+    if (!onboardingReplay) markReleaseSeen();
     const current = snapshotRef.current;
     const empty = createEmptySnapshot(
       current?.settings.language ?? 'en',

@@ -17,7 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /\/(vault|a11y|onboarding)\.spec\.ts$/,
+      testMatch: /\/(vault|a11y|onboarding|updates-feedback)\.spec\.ts$/,
       use: { viewport: { width: 1280, height: 860 } },
     },
     {
