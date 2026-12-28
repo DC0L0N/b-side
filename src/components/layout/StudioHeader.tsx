@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Moon, Plus, Search, Sun } from 'lucide-react';
+import { Bell, Moon, Plus, Search, Sun } from 'lucide-react';
 import type { Language, NavSection, ThemeMode } from '../../core/storage/types';
 import { SlidingCapsule } from '../ui/SlidingCapsule';
 
@@ -7,6 +7,8 @@ interface StudioHeaderProps {
   activeNav: NavSection;
   onSelectNav: (nav: NavSection) => void;
   onOpenCommandPalette: () => void;
+  onOpenUpdates: () => void;
+  hasUnreadUpdates: boolean;
   theme: ThemeMode;
   onToggleTheme: () => void;
   language: Language;
@@ -26,6 +28,8 @@ export function StudioHeader({
   activeNav,
   onSelectNav,
   onOpenCommandPalette,
+  onOpenUpdates,
+  hasUnreadUpdates,
   theme,
   onToggleTheme,
   language,
@@ -160,6 +164,33 @@ export function StudioHeader({
             <span dir="ltr" className="font-mono-code text-[11.5px]">
               {masteryPercent}%
             </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="updates-header-btn"
+            onClick={onOpenUpdates}
+            title={isAr ? 'سجل التحديثات' : "What's New"}
+            aria-label={
+              hasUnreadUpdates
+                ? isAr
+                  ? 'سجل التحديثات (تحديث جديد)'
+                  : "What's New (unread update)"
+                : isAr
+                  ? 'سجل التحديثات'
+                  : "What's New"
+            }
+            className="relative flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+            style={{ color: 'var(--pv-text-secondary)' }}
+          >
+            <Bell size={15.5} />
+            {hasUnreadUpdates && (
+              <span
+                aria-hidden="true"
+                className="absolute end-2 top-2 h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: 'var(--pv-status-text)' }}
+              />
+            )}
           </button>
 
           <button

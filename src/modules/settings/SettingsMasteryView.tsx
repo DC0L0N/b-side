@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
+  Bell,
   Check,
   Database,
   Disc3,
@@ -12,6 +13,7 @@ import {
   HardDrive,
   LayoutGrid,
   List,
+  MessageCircle,
   Monitor,
   Moon,
   Palette,
@@ -73,6 +75,9 @@ interface SettingsMasteryViewProps {
   onResetToSample: () => void;
   onClearAll: () => void;
   onReplayWelcome: () => void;
+  onOpenUpdates: () => void;
+  onOpenWhatsapp: () => void;
+  hasUnreadUpdates: boolean;
 }
 
 /**
@@ -95,6 +100,9 @@ export function SettingsMasteryView({
   onResetToSample,
   onClearAll,
   onReplayWelcome,
+  onOpenUpdates,
+  onOpenWhatsapp,
+  hasUnreadUpdates,
 }: SettingsMasteryViewProps) {
   const isAr = snapshot.settings.language === 'ar';
   const summary = computeMasterySummary(snapshot);
@@ -372,6 +380,63 @@ export function SettingsMasteryView({
                 <Sparkles size={12.5} aria-hidden="true" />
                 <span>{isAr ? 'إعادة عرض الترحيب' : 'Replay welcome'}</span>
               </button>
+            </div>
+
+            {/* Updates & WhatsApp Feedback Row */}
+            <div
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+              style={{
+                backgroundColor: 'var(--pv-surface-subtle)',
+                borderColor: 'var(--pv-border)',
+              }}
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium" style={{ color: 'var(--pv-text)' }}>
+                  {isAr ? 'التحديثات والتواصل' : 'Updates & feedback'}
+                </div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--pv-text-muted)' }}>
+                  {isAr
+                    ? 'اطّلع على سجل الإصدارات أو أرسل اقتراحاً ودعماً عبر واتساب'
+                    : 'Browse release notes or send suggestions and support via WhatsApp'}
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="settings-updates-btn"
+                  onClick={onOpenUpdates}
+                  className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:border-current"
+                  style={{
+                    backgroundColor: 'var(--pv-surface-solid)',
+                    borderColor: 'var(--pv-border-strong)',
+                    color: 'var(--pv-text)',
+                  }}
+                >
+                  <Bell size={12.5} aria-hidden="true" />
+                  <span>{isAr ? 'التحديثات' : 'Updates'}</span>
+                  {hasUnreadUpdates && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: 'var(--pv-status-text)' }}
+                    />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  data-testid="settings-whatsapp-btn"
+                  onClick={onOpenWhatsapp}
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:border-current"
+                  style={{
+                    backgroundColor: 'var(--pv-surface-solid)',
+                    borderColor: 'var(--pv-border-strong)',
+                    color: 'var(--pv-text)',
+                  }}
+                >
+                  <MessageCircle size={12.5} aria-hidden="true" />
+                  <span>{isAr ? 'واتساب' : 'WhatsApp'}</span>
+                </button>
+              </div>
             </div>
 
             {/* Connected AI Models */}

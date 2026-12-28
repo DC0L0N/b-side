@@ -4,6 +4,13 @@ import { Toaster } from 'sonner';
 import type { NavSection, ThemeMode } from '../core/storage/types';
 import { vaultRepository } from '../core/storage/indexedDbAdapter';
 import { getBackupReminderReason } from '../modules/backup/backupReminder';
+import { UpdatesFloatingPill } from '../modules/updates/UpdatesWhatsNew';
+import {
+  getSeenReleaseId,
+  hasUnreadRelease,
+  markReleaseSeen,
+} from '../modules/updates/changelogData';
+import type { WhatsappTemplateId } from '../modules/feedback/whatsappTemplates';
 import { StudioHeader } from '../components/layout/StudioHeader';
 import { VaultSplashScreen } from '../components/layout/VaultSplashScreen';
 import { DiscShelf } from '../modules/discs/DiscShelf';
@@ -30,6 +37,12 @@ const loadSettingsView = () =>
   import('../modules/settings/SettingsMasteryView').then((m) => ({ default: m.SettingsMasteryView }));
 const loadOnboarding = () =>
   import('../components/onboarding/BsideOnboarding').then((m) => ({ default: m.BsideOnboarding }));
+const loadUpdatesDialog = () =>
+  import('../modules/updates/UpdatesWhatsNew').then((m) => ({ default: m.UpdatesDialog }));
+const loadWhatsappDialog = () =>
+  import('../modules/feedback/WhatsappFeedbackDialog').then((m) => ({
+    default: m.WhatsappFeedbackDialog,
+  }));
 
 const CommandPalette = lazy(loadCommandPalette);
 const NewCategoryDiscModal = lazy(loadDiscModal);
@@ -37,6 +50,8 @@ const PromptRunnerView = lazy(loadPromptRunner);
 const PromptEditorView = lazy(loadPromptEditor);
 const SettingsMasteryView = lazy(loadSettingsView);
 const BsideOnboarding = lazy(loadOnboarding);
+const UpdatesDialog = lazy(loadUpdatesDialog);
+const WhatsappFeedbackDialog = lazy(loadWhatsappDialog);
 
 export function App() {
   const [systemTheme, setSystemTheme] = useState<ThemeMode>(getSystemTheme);
@@ -49,6 +64,26 @@ export function App() {
   const [commandMounted, setCommandMounted] = useState(false);
   const [discModalMounted, setDiscModalMounted] = useState(false);
   const [onboardingMounted, setOnboardingMounted] = useState(false);
+  const [seenReleaseId, setSeenReleaseId] = useState<string | null>(() => getSeenReleaseId());
+  const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [updatesMounted, setUpdatesMounted] = useState(false);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [whatsappMounted, setWhatsappMounted] = useState(false);
+  const [whatsappInitialTemplate, setWhatsappInitialTemplate] =
+    useState<WhatsappTemplateId>('suggestion');
+
+  const hasUnreadUpdates = hasUnreadRelease(seenReleaseId);
+
+  const handleMarkUpdatesSeen = useCallback(() => {
+    markReleaseSeen();
+    setSeenReleaseId(getSeenReleaseId());
+  }, []);
+
+  const handleOpenWhatsapp = useCallback((template: WhatsappTemplateId = 'suggestion') => {
+    setWhatsappInitialTemplate(template);
+    setWhatsappMounted(true);
+    setWhatsappOpen(true);
+  }, []);
 
   // Stable bridge ref so controller actions can exit Multi-Select cleanly
   const exitSelectionRef = useRef<() => void>(() => {});
@@ -140,7 +175,16 @@ export function App() {
 
   useEffect(() => {
     if (controller.onboardingOpen) setOnboardingMounted(true);
+    else setSeenReleaseId(getSeenReleaseId());
   }, [controller.onboardingOpen]);
+
+  useEffect(() => {
+    if (updatesOpen) setUpdatesMounted(true);
+  }, [updatesOpen]);
+
+  useEffect(() => {
+    if (whatsappOpen) setWhatsappMounted(true);
+  }, [whatsappOpen]);
 
   // Quietly prefetch lazy view/modal chunks during browser idle time after initial hydration
   const hasSnapshot = Boolean(snapshot);
@@ -242,6 +286,14 @@ export function App() {
     ? getBackupReminderReason(snapshot.settings, prompts.length)
     : null;
   const unbackedEdits = snapshot.settings.editsSinceBackup ?? 0;
+  const showUpdatesPill =
+    hasUnreadUpdates &&
+    onMainShelf &&
+    !controller.onboardingOpen &&
+    !updatesOpen &&
+    !whatsappOpen &&
+    !backupReminderReason &&
+    !lastActivePrompt;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -283,6 +335,8 @@ export function App() {
               setRoute(nav === 'settings' ? { view: 'settings' } : { view: 'shelf' });
             }}
             onOpenCommandPalette={() => setCommandOpen(true)}
+            onOpenUpdates={() => setUpdatesOpen(true)}
+            hasUnreadUpdates={hasUnreadUpdates}
             theme={resolvedTheme}
             onToggleTheme={() =>
               controller.handleUpdateThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark')
@@ -329,6 +383,9 @@ export function App() {
                   onResetToSample={controller.handleResetToSample}
                   onClearAll={controller.handleClearAll}
                   onReplayWelcome={controller.handleReplayWelcome}
+                  onOpenUpdates={() => setUpdatesOpen(true)}
+                  onOpenWhatsapp={() => handleOpenWhatsapp('suggestion')}
+                  hasUnreadUpdates={hasUnreadUpdates}
                 />
               </Suspense>
             )}
@@ -510,6 +567,14 @@ export function App() {
           onDismissQuickResume={() => controller.setLastActivePromptId(null)}
         />
 
+        {/* Calm Bottom-Start Floating Release Update Alert (opposite Sonner Toaster) */}
+        <UpdatesFloatingPill
+          visible={showUpdatesPill}
+          language={language}
+          onOpenChangelog={() => setUpdatesOpen(true)}
+          onDismiss={handleMarkUpdatesSeen}
+        />
+
         {/* Raycast-style Frosted Command Palette (lazy-loaded on first open) */}
         {commandMounted && (
           <Suspense fallback={null}>
@@ -555,6 +620,8 @@ export function App() {
                 controller.handleUpdateThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark')
               }
               onToggleLanguage={controller.handleToggleLanguage}
+              onOpenUpdates={() => setUpdatesOpen(true)}
+              onOpenWhatsapp={() => handleOpenWhatsapp('suggestion')}
             />
           </Suspense>
         )}
@@ -614,6 +681,34 @@ export function App() {
               onConfirmShelf={controller.handleCompleteOnboarding}
               onStartEmpty={controller.handleStartEmptyOnboarding}
               onCloseReplay={controller.handleCloseReplayOnboarding}
+            />
+          </Suspense>
+        )}
+
+        {/* Lazy-loaded What's New Changelog Dialog */}
+        {updatesMounted && (
+          <Suspense fallback={null}>
+            <UpdatesDialog
+              open={updatesOpen}
+              onOpenChange={setUpdatesOpen}
+              language={language}
+              theme={resolvedTheme}
+              onMarkSeen={handleMarkUpdatesSeen}
+              onSuggestViaWhatsapp={() => handleOpenWhatsapp('edit')}
+            />
+          </Suspense>
+        )}
+
+        {/* Lazy-loaded WhatsApp Pre-Filled Message Templates Dialog */}
+        {whatsappMounted && (
+          <Suspense fallback={null}>
+            <WhatsappFeedbackDialog
+              open={whatsappOpen}
+              onOpenChange={setWhatsappOpen}
+              initialTemplateId={whatsappInitialTemplate}
+              language={language}
+              theme={resolvedTheme}
+              currentScreen={route.view}
             />
           </Suspense>
         )}

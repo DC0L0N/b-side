@@ -8,10 +8,12 @@ import {
   FileText,
   Filter,
   Globe,
+  MessageCircle,
   Moon,
   Plus,
   Search,
   Settings,
+  Sparkles,
   Star,
   Sun,
 } from 'lucide-react';
@@ -41,6 +43,8 @@ interface CommandPaletteProps {
   onNewDisc: () => void;
   onToggleTheme: () => void;
   onToggleLanguage: () => void;
+  onOpenUpdates: () => void;
+  onOpenWhatsapp: () => void;
 }
 
 /**
@@ -63,6 +67,8 @@ export function CommandPalette({
   onNewDisc,
   onToggleTheme,
   onToggleLanguage,
+  onOpenUpdates,
+  onOpenWhatsapp,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const isAr = language === 'ar';
@@ -336,6 +342,26 @@ export function CommandPalette({
                               : isAr
                                 ? 'التبديل إلى الوضع الداكن الدافئ'
                                 : 'Switch to Warm Dark mode'}
+                          </span>
+                        </Command.Item>
+                        <Command.Item
+                          value="updates changelog whats new التحديثات ما الجديد"
+                          onSelect={() => closeAndRun(onOpenUpdates)}
+                          className="flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-xs font-medium transition-colors"
+                        >
+                          <Sparkles size={15} style={{ color: 'var(--pv-text-secondary)' }} />
+                          <span>{isAr ? 'سجل التحديثات (ما الجديد)' : "What's New / Updates"}</span>
+                        </Command.Item>
+                        <Command.Item
+                          value="whatsapp feedback support suggest contact واتساب اقتراح دعم تواصل"
+                          onSelect={() => closeAndRun(onOpenWhatsapp)}
+                          className="flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-xs font-medium transition-colors"
+                        >
+                          <MessageCircle size={15} style={{ color: 'var(--pv-text-secondary)' }} />
+                          <span>
+                            {isAr
+                              ? 'اقتراح أو دعم فني عبر واتساب'
+                              : 'Feedback or support via WhatsApp'}
                           </span>
                         </Command.Item>
                         <Command.Item
